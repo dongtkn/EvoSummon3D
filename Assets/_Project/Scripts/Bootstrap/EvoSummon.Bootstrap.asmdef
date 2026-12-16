@@ -1,0 +1,19 @@
+{
+    "name": "EvoSummon.Bootstrap",
+    "rootNamespace": "EvoSummon.Bootstrap",
+    "references": [
+        "EvoSummon.Core",
+        "EvoSummon.Data",
+        "EvoSummon.Presentation",
+        "EvoSummon.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

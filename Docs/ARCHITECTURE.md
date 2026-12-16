@@ -1,43 +1,45 @@
 # Kiến Trúc Kỹ Thuật Dự Án `EvoSummon3D`
 
-Tài liệu thiết kế kỹ thuật (Technical Design Document) cho Vertical Slice 3 tuần của **EvoSummon3D** — chuẩn bị nền tảng kỹ sư phần mềm Game cho kỳ OJT tháng 01/2027.
+Tài liệu thiết kế kỹ thuật (Technical Design Document) cho Vertical Slice của **EvoSummon3D** (`https://github.com/dongtkn/EvoSummon3D`) — đồng bộ trực tiếp với [PROJECT_SPEC.md](file:///e:/GameDeveloper/Unity/Projects/EvoSummon/Docs/PROJECT_SPEC.md), [AI_WORKFLOW.md](file:///e:/GameDeveloper/Unity/Projects/EvoSummon/Docs/AI_WORKFLOW.md) và [PERF_REPORT.md](file:///e:/GameDeveloper/Unity/Projects/EvoSummon/Docs/PERF_REPORT.md).
 
 ---
 
-## 1. Tổng Quan Gameplay Vertical Slice (Khóa Phạm Vi)
+## 1. Tổng Quan Gameplay Vertical Slice (Hard Scope)
 
 * **Thể loại**: Tactical Card Summoner & Real-Time Evolution 3D.
-* **Góc nhìn & Sân đấu**: Camera Top-Down nghiêng `50°` cố định nhìn xuống bàn đấu 3D chia làn chiến thuật (Low-poly + URP Lit/Emissive shader rõ ràng).
+* **Góc nhìn & Sân đấu (`SCN_ArenaVerticalSlice.unity`)**: Camera Top-Down nghiêng `50°` cố định nhìn xuống đấu trường 3D 2 làn (*Player Nexus vs Enemy Bot Wave*).
 * **Vòng lặp trận đấu (2–3 phút/trận)**:
   1. Năng lượng (**Essence**) hồi liên tục theo `Tick` mô phỏng cố định.
-  2. Người chơi rút bài từ bộ bài xoay vòng (`Deck → Hand 4 lá → Discard`) và kéo thả thẻ xuống sân 3D qua `Raycast`:
-     * **Thẻ Triệu Hồi (Summon Card)**: Triệu hồi 3 chủng đơn vị Bậc 1:
-       * `Vanguard`: Cận chiến tuyến đầu, máu cao, chắn đường.
-       * `Ranger`: Bắn đạn 3D tầm xa, tốc độ đánh ổn định.
-       * `Arcanist`: Tấn công phép thuật diện rộng (AoE).
-     * **Thẻ Tiến Hóa (Evolution Catalyst Card)**: Kéo thả trực tiếp lên một đơn vị đang chiến đấu trên sân để kích hoạt tiến hóa tức thì (`Tier 1 → Tier 2 → Tier 3`) theo nhánh nguyên tố (*Flame / Frost / Storm*), thay đổi hình thái 3D và gắn thêm kỹ năng mà không làm ngắt nhịp giao tranh.
+  2. Người chơi rút bài từ bộ bài xoay vòng (`Deck → Hand 4 lá → Discard`) và kéo thả thẻ từ HUD `uGUI` xuống sân 3D qua `Physics.RaycastNonAlloc`:
+     * **3 Thẻ Triệu Hồi (`Summon`):** `Vanguard` (cận chiến chắn đường), `Ranger` (bắn đạn 3D tầm xa), `Arcanist` (tấn công AoE).
+     * **3 Thẻ Tiến Hóa (`EvolutionCatalyst`):** `Flame`, `Frost`, `Storm` — thả trực tiếp lên một đơn vị đang chiến đấu để tiến hóa nhánh **`T1 → T2 → T3`** qua `EvolutionGraphSO` ngay giữa trận đấu.
+  3. Kết thúc bằng luồng **Win / Lose / Restart** an toàn dưới chế độ `Disable Domain Reload` + chế độ Stress-Test `60–100` đơn vị đo Profiler.
 
 ---
 
-## 2. Kiến Trúc 4 Tầng & Ranh Giới `.asmdef`
+## 2. Kiến Trúc 5 Tầng Runtime + Hybrid Engine/Core & Ranh Giới `.asmdef`
 
-Sử dụng **Unity Assembly Definitions (`.asmdef`)** để trình biên dịch ép buộc ranh giới phụ thuộc một chiều (tầng dưới tuyệt đối không biết tầng trên tồn tại):
+Sử dụng **Unity Assembly Definitions (`.asmdef`)** để trình biên dịch ép buộc phụ thuộc một chiều:
 
 ```text
                     +-------------------------------+
-                    |    EvoSummon.Tests.EditMode   |  (Editor NUnit, < 100ms)
+                    |    EvoSummon.Tests.EditMode   |  (Editor NUnit + Benchmarks)
                     +---------------+---------------+
-                                    | references
-             +----------------------+----------------------+
-             |                                             |
-             v                                             v
-+------------+-------------+                 +-------------+------------+
-|  EvoSummon.Presentation  |                 |       EvoSummon.UI       |
-|  (3D Views, ObjectPool,  |                 | (Event-Driven HUD, Hand) |
-|   Input Raycast, VFX)    |                 |   [Không ref Presentation]|
-+------------+-------------+                 +-------------+------------+
-             |                                             |
-             +----------------------+----------------------+
+                                    | references (Core, Data)
+                                    v
++-----------------------------------------------------------------------+
+|                       EvoSummon.Bootstrap                             |
+|    (Composition Root mỏng: chỉ chứa ArenaBootstrapper.cs nối tầng)    |
++-------+---------------------------+---------------------------+-------+
+        |                           |                           |
+        v                           |                           v
++-------+------------------+        |        +------------------+-------+
+|  EvoSummon.Presentation  |        |        |       EvoSummon.UI       |
+| (3D, NavMeshAgent, Pool, |        |        |  (uGUI Static/Dynamic    |
+|  RaycastNonAlloc, VFX)   |        |        |   Canvas + TMP, no Pres) |
++-------+------------------+        |        +------------------+-------+
+        |                           |                           |
+        +---------------------------+---------------------------+
                                     | references
                                     v
                     +---------------+---------------+
@@ -54,47 +56,46 @@ Sử dụng **Unity Assembly Definitions (`.asmdef`)** để trình biên dịch
                     +-------------------------------+
 ```
 
-### Quy tắc phụ thuộc bắt buộc
+### Quyền hạn từng tầng & Cơ chế Hybrid
 1. **`EvoSummon.Core`** (`noEngineReferences: true`):
-   * Thuần C# 9.0 (`netstandard2.1`), hoàn toàn không tham chiếu `UnityEngine`.
-   * Tách biệt mô phỏng theo `Tick` rời rạc khỏi tốc độ khung hình (`FPS`) để dễ dàng mở rộng lên **Replay** hoặc **Multiplayer PvP** sau này.
+   * Thuần C# 9.0 (`netstandard2.1`), **Nguồn sự thật duy nhất (Single Source of Truth)** cho mọi luật chơi: `CommandQueue`, `FiniteStateMachine`, `SpatialHashGrid`, `DeckSystem`, `StatModifier`, `EvolutionResolver`.
+   * Tọa độ logic được đồng bộ qua `SimVector2` để chạy EditMode Unit Test & Benchmark độc lập khỏi `MonoBehaviour`.
 2. **`EvoSummon.Data`**:
-   * Chứa `ScriptableObject` và `Enum` dữ liệu tĩnh (chỉ số thẻ bài, cây tiến hóa `EvolutionGraphSO`). Thêm nhánh tiến hóa mới chỉ cần tạo asset data, không sửa code Core.
+   * Chứa `ScriptableObject` và `Enum` dữ liệu tĩnh (`CardEnums`, `CardDefinitionSO`, `UnitStatsSO`, `EvolutionGraphSO`).
 3. **`EvoSummon.Presentation`**:
-   * Chịu trách nhiệm hiển thị thế giới 3D, `ObjectPool<T>` tái sử dụng quái/đạn/VFX với cam kết `0 B/frame` GC Alloc khi giao tranh, và cầu nối `MonoBehaviour` bơm `Tick` vào Core.
+   * Dùng **`NavMeshSurface` + `NavMeshAgent`** (`Unity.AI.Navigation`) có repath throttle để di chuyển và tránh va chạm trên sân 3D; đồng bộ `(x, z)` vào `Core` mỗi `Tick` và nhận lệnh đích đến/mục tiêu từ `Core`.
+   * Dùng `Physics.RaycastNonAlloc` cho thả thẻ xuống sân, `ObjectPool<T>` tái sử dụng thực thể/đạn/VFX (`0 B/frame` GC Alloc), và `SimulationTickerBehaviour` phát nhịp `Tick`.
 4. **`EvoSummon.UI`**:
-   * Lắng nghe sự kiện để cập nhật HUD (thanh Essence, khay bài 4 lá, thanh máu 3D). Không tham chiếu chéo sang `EvoSummon.Presentation` và không tự ý sửa trạng thái game — mọi thao tác người chơi đều đóng gói thành `ICommand`.
+   * Dùng **100% `uGUI` (`UnityEngine.UI`) + `TextMeshPro`** (`Unity.TextMeshPro`), tách riêng Static Canvas và Dynamic Canvas để tránh rebuild toàn bộ HUD. Không tham chiếu `Presentation` và không sửa trực tiếp trạng thái Core.
+5. **`EvoSummon.Bootstrap`**:
+   * Điểm khởi tạo duy nhất của Scene (`ArenaBootstrapper.cs`), khởi tạo các hệ thống Core và tiêm phụ thuộc sang `Presentation` và `UI`.
 
 ---
 
-## 3. Tờ Bản Đồ Dò Lỗi — 5 Điểm Review Code Chuẩn Senior
+## 3. Quy Trình AI-First 99% & 7 Điểm Audit (Skill `unity-pr-review`)
 
-Mọi đoạn code do AI sinh ra ở các tầng `Data`, `Presentation`, `UI` đều phải được **Nam kiểm duyệt qua đúng 5 chốt chặn** trước khi commit:
+* **AI thực thi 99% code sạch** dưới cơ chế điều phối linh hoạt (**Mode 2 Vai Trò** cho task nhỏ / **Mode 4 Vai Trò** cho tính năng lớn).
+* **Independent Read-Only Reviewer Subagent** bắt buộc kiểm tra mọi thay đổi theo skill `.agents/skills/unity-pr-review/SKILL.md` qua đủ **7 chốt chặn Unity 6**:
 
-| # | Hạng mục kiểm tra | Dấu hiệu vi phạm thường gặp | Hậu quả thực tế trong Unity 6 |
-| :--- | :--- | :--- | :--- |
-| **1** | **Zero Heap / GC Alloc trong vòng lặp nóng** | Dùng `new List/Array`, LINQ (`.Where()`, `.Select()`), lambda closure, boxing, hoặc nối/nội suy chuỗi `$"..."` bên trong `Update()`, `FixedUpdate()`, `LateUpdate()`, `ProcessTick()`. | Tạo rác trên Managed Heap mỗi frame/tick → GC giật khựng hình trên Mobile & WebGL. |
-| **2** | **Vòng đời & Rò rỉ Sự kiện (Lifecycle & Event Hygiene)** | Đăng ký `+=` trong `OnEnable()`/`Start()` nhưng quên hủy `-=` trong `OnDisable()`/`OnDestroy()`; gọi `GetComponent()` hoặc `Camera.main` lặp lại trong `Update()`. | Memory leak, NullReferenceException khi object bị hủy/tắt, sụt FPS do tìm component mỗi frame. |
-| **3** | **An toàn Fast Enter Play Mode (`Disable Domain Reload`)** | Project đang bật `m_EnterPlayModeOptionsEnabled: 1` (`m_EnterPlayModeOptions: 3`). Khai báo biến `static` hoặc `static event` mà không có hàm reset gắn `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`. | Bấm Play lần thứ 2 trở đi bị giữ nguyên dữ liệu rác / subscriber cũ từ lần Play trước (lỗi cực khó tìm). |
-| **4** | **Độ phức tạp thuật toán & NonAlloc Physics** | Vòng lặp lồng nhau `O(n^2)` quét toàn bộ đơn vị mỗi frame; dùng `Physics.RaycastAll`/`OverlapSphere` thay vì `...NonAlloc`; so sánh `.tag == "..."` thay vì `CompareTag(...)`. | Tụt frame thảm hại khi số quái và đạn tăng lên. |
-| **5** | **Ranh giới Kiến trúc 4 Tầng** | `UI` hoặc `Presentation` tự trừ máu / cộng Mana trực tiếp thay vì gửi `ICommand` vào `CommandQueue`; `Core` kéo vào `UnityEngine`. | Phá vỡ tính tất định (determinism), không thể chạy EditMode Unit Test nhanh. |
+| # | Hạng mục kiểm tra (`unity-pr-review`) | Tiêu chuẩn bắt buộc |
+| :-: | :--- | :--- |
+| **1** | **C# 9.0 & `netstandard2.1`** | Block-scoped namespace, `using` tường minh, không dùng cú pháp C# 10+. |
+| **2** | **`0 B` Steady-State GC Alloc** | Không `new`, LINQ, closure, boxing hay nội suy chuỗi `$"..."` trong `Update`/`FixedUpdate`/`LateUpdate`/`ProcessTick`. |
+| **3** | **Lifecycle & Event Hygiene** | Mọi `+=` ở `OnEnable`/`Start` đều có `-=` tương xứng; cache component trong `Awake()`. |
+| **4** | **An toàn `Disable Domain Reload`** | Project bật `m_EnterPlayModeOptionsEnabled: 1` (`3`). Mọi `static` field/`event` bắt buộc reset bằng `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`. |
+| **5** | **Độ phức tạp, `NavMesh` & `NonAlloc`** | Tránh quét lồng `O(n^2)`; `NavMeshAgent.SetDestination` phải có throttle/cooldown; dùng `RaycastNonAlloc` và `CompareTag(...)`. |
+| **6** | **`uGUI` Performance Hygiene** | Tách Static Canvas vs Dynamic Canvas để tránh full-HUD rebuild; không trộn `UI Toolkit`. |
+| **7** | **Ranh giới 5 tầng & Anti-Bloat** | Tuân thủ đúng `.asmdef`, `<= 200` dòng/file, đúng cây thư mục/tiền tố trong [PROJECT_SPEC.md](file:///e:/GameDeveloper/Unity/Projects/EvoSummon/Docs/PROJECT_SPEC.md). |
 
 ---
 
-## 4. Lộ Trình 3 Tuần (4 Sprints)
+## 4. Lộ Trình Triển Khai
 
-* **Sprint 0 (Hiện tại — Nền móng & Nhịp Tick)**:
-  * Chuẩn hóa Git Flow, `.gitignore`, `.gitattributes`, `UnityYAMLMerge`.
-  * Dựng 5 `.asmdef` tách 4 tầng + `EditMode Tests`.
-  * **Task Code Tay #1**: Hoàn thiện `CommandQueue` (FIFO, re-entrancy safe, `0 B` GC trong `ProcessTick`) vượt qua 7/7 EditMode Unit Tests.
-  * **Task Review Code AI (Cấp độ 1) #1**: Phát hiện & sửa 2 lỗi cài cắm trong `SimulationTickerBehaviour`.
-* **Sprint 1 (Mô phỏng Thực thể 3D & Hiệu năng)**:
-  * **Code Tay**: `FiniteStateMachine` thuần C# + `SpatialHashGrid` tìm mục tiêu `O(1)`.
-  * **AI + Review Cấp độ 1–2**: `ObjectPool<T>` cho Unit/Projectile 3D, Arena 3D URP & Camera Top-Down `50°`.
-* **Sprint 2 (Vòng lặp Thẻ bài & Tiến hóa 3D)**:
-  * **Code Tay**: `DeckSystem`, `EssenceResource`, `StatModifier` & `EvolutionResolver`.
-  * **AI + Review Cấp độ 2**: `CardDefinitionSO`, `EvolutionGraphSO`, Input Raycast kéo-thả thẻ & VFX tiến hóa.
-* **Sprint 3 (Đóng gói Portfolio OJT)**:
-  * **Review Cấp độ 3**: Duyệt Pull Request tổng hoàn chỉnh không báo trước.
-  * Đo đạc bằng **Unity Profiler** (chụp ảnh chứng minh `0 B` GC Alloc lúc giao tranh).
-  * Xuất bản **WebGL Build** chơi trực tiếp + cập nhật CV cho kỳ thực tập tháng 01/2027.
+* **Sprint 0 (Hiện tại — AI-Native Charter, Kiến trúc 5 tầng & `CommandQueue`):**
+  * Chốt `PROJECT_SPEC.md`, `AI_WORKFLOW.md`, `PERF_REPORT.md`, skill `unity-pr-review`, triển khai `CommandQueue.cs` + kiểm duyệt qua Independent Reviewer Subagent + 7/7 EditMode tests + đưa lên GitHub.
+* **Sprint 1 (Thực thể 3D, NavMesh, SpatialHashGrid & Benchmark):**
+  * **Mode 4 Vai Trò:** `FiniteStateMachine`, `SpatialHashGrid`, `ObjectPool<T>`, Arena 3D URP, `NavMeshSurface`/`NavMeshAgent` sync (throttled), Camera Top-Down `50°`, `UnitView`, + **EditMode Benchmark `SpatialHashGrid` vs `O(n^2)` (`200–500` đơn vị)** ghi vào `PERF_REPORT.md`.
+* **Sprint 2 (Thẻ bài, Tiến hóa & HUD uGUI tách Canvas):**
+  * **Mode 4 Vai Trò:** `DeckSystem`, `EvolutionResolver`/`StatModifier`, `CardDefinitionSO`, `EvolutionGraphSO`, Input `RaycastNonAlloc`, `uGUI` Hand/Essence HUD tách Static/Dynamic Canvas, Win/Lose/Restart.
+* **Sprint 3 (Stress-Test, Unity Profiler & WebGL Build):**
+  * Stress-Test `60–100` đơn vị + đạn bắn, chụp ảnh Unity Profiler (`0 B` GC Alloc, `< 8.3ms` PC / `< 16.6ms` WebGL) hoàn thiện `Docs/PERF_REPORT.md` + Build WebGL triển khai portfolio OJT.

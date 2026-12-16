@@ -1,0 +1,19 @@
+{
+    "name": "EvoSummon.Presentation",
+    "rootNamespace": "EvoSummon.Presentation",
+    "references": [
+        "EvoSummon.Core",
+        "EvoSummon.Data",
+        "Unity.InputSystem",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
