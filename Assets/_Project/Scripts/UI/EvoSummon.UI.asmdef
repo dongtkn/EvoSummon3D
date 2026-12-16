@@ -1,0 +1,20 @@
+{
+    "name": "EvoSummon.UI",
+    "rootNamespace": "EvoSummon.UI",
+    "references": [
+        "EvoSummon.Core",
+        "EvoSummon.Data",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

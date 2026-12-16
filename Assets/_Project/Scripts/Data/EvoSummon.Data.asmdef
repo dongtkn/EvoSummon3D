@@ -1,0 +1,16 @@
+{
+    "name": "EvoSummon.Data",
+    "rootNamespace": "EvoSummon.Data",
+    "references": [
+        "EvoSummon.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
