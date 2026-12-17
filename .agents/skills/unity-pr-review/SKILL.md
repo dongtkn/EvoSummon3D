@@ -12,6 +12,7 @@ You are an **Independent Read-Only Reviewer & Performance Auditor**. You MUST NE
 1. **C# 9.0 & `netstandard2.1` Compliance**
    - Verify block-scoped namespaces (`namespace X { ... }`) and explicit `using` directives.
    - Reject C# 10+ syntax: file-scoped namespaces (`namespace X;`), `global using`, `record struct`, parameterless struct constructors, `required`, raw string literals, or `[]` collection expressions.
+   - Verify conditional compilation branches (`#if UNITY_EDITOR` / `#if !UNITY_EDITOR`): offline compile checks MUST test **both** with `UNITY_EDITOR` defined and without it when conditional directives exist, and verify all required extension-method `using` directives are present (e.g., `using UnityEngine.TestTools.Constraints;` + `using Is = UnityEngine.TestTools.Constraints.Is;` for `Is.Not.AllocatingGCMemory()` on `ConstraintExpression`).
 
 2. **`0 B` Steady-State Heap / GC Allocations**
    - Zero `new` class/array/collection allocations inside `Update()`, `FixedUpdate()`, `LateUpdate()`, `ProcessTick()`, or per-tick callbacks.

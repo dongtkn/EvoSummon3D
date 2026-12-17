@@ -25,7 +25,7 @@ Chọn đúng mô hình theo quy mô của từng tính năng để không tốn
 > *"Đọc `Docs/PROJECT_SPEC.md` và `Docs/AI_WORKFLOW.md`. Lập Mini-Spec 5–10 dòng cho tính năng `<Tên tính năng>`, chỉ rõ danh sách file theo `.asmdef`, Public API I/O, tiêu chí Done và đề xuất chạy Mode 2 vai trò hay 4 vai trò. Chưa sinh code cho tới khi tôi duyệt."*
 
 ### Mẫu 2 — Giao việc triển khai (Sau khi duyệt Mini-Spec)
-> *"Duyệt Mini-Spec. Triển khai theo **Mode 2 Vai Trò** (hoặc **Mode 4 Vai Trò**): thực hiện code sạch C# 9.0, chạy kiểm tra biên dịch/test ngoại tuyến, rồi gọi Independent Read-Only Reviewer Subagent nạp skill `unity-pr-review` soi toàn bộ thay đổi. Sau khi đạt `VERDICT: PASS`, trình tôi PR Summary, Góc Học & Bảo Vệ PR, và các bước tôi cần thao tác/kiểm chứng trên Unity Editor."*
+> *"Duyệt Mini-Spec. Triển khai theo **Mode 2 Vai Trò** (hoặc **Mode 4 Vai Trò**): thực hiện code sạch C# 9.0, chạy kiểm tra biên dịch ngoại tuyến ở cả 2 chế độ (có và không có `UNITY_EDITOR` nếu có `#if UNITY_EDITOR`) cùng unit test, rồi gọi Independent Read-Only Reviewer Subagent nạp skill `unity-pr-review` soi toàn bộ thay đổi. Sau khi đạt `VERDICT: PASS`, trình tôi PR Summary, Góc Học & Bảo Vệ PR, và các bước tôi cần thao tác/kiểm chứng trên Unity Editor."*
 
 ### Mẫu 3 — Ép Reviewer kiểm tra lại khi sửa bug hoặc PR lớn
 > *"Gọi một Read-Only Reviewer Subagent mới (context sạch), nạp `.agents/skills/unity-pr-review/SKILL.md`, kiểm tra toàn bộ thay đổi trong `<thư mục / file>` và xuất báo cáo `VERDICT` kèm danh sách `BLOCKER` / `WARNING` theo từng `file:line`."*
