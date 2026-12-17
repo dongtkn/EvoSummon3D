@@ -16,14 +16,16 @@ Tài liệu khóa chuẩn ngân sách hiệu năng (Performance Budgets) và lư
 
 ---
 
-## 2. Benchmark #1 (Sprint 1 — Dự kiến): `SpatialHashGrid` `O(1)` vs Quét lồng `O(n^2)`
+## 2. Benchmark #1 (Sprint 1 — Đã đo): `SpatialHashGrid` `O(1)` vs Quét lồng `O(n^2)`
 
-*Mục tiêu: Chứng minh chênh lệch thời gian tìm mục tiêu gần nhất ở mức EditMode thuần C# khi số lượng đơn vị tăng lên `200` và `500`.*
+*Mục tiêu: Chứng minh chênh lệch thời gian tìm mục tiêu gần nhất ở mức EditMode thuần C# (`cellSize = 2.5f`, `maxRadius = 6.0f`, sân `[-24..24] x [-14..14]`, seed `42`, 10 warmup ticks + 100 timed ticks) khi số lượng đơn vị tăng lên `200` và `500`.*
 
 | Kịch bản đo | Số lượng đơn vị (`N`) | Naive `O(n^2)` Scan (ms / tick) | `SpatialHashGrid` `O(1)` Lookup (ms / tick) | GC Alloc / tick | Hệ số cải thiện |
 | :--- | :-: | :-: | :-: | :-: | :-: |
-| Stress Combat Nhỏ | `200` | *Pending Sprint 1* | *Pending Sprint 1* | *Target: `0 B`* | *Pending* |
-| Stress Combat Lớn | `500` | *Pending Sprint 1* | *Pending Sprint 1* | *Target: `0 B`* | *Pending* |
+| Stress Combat Nhỏ | `200` | `0.2180 ms` | `0.1819 ms` | `0 B` *(đã đo `N = 500`)* | **`1.20x`** |
+| Stress Combat Lớn | `500` | `1.2718 ms` | `0.6451 ms` | **`0 B`** | **`1.97x`** |
+
+> **Ghi chú môi trường đo (`SpatialHashGridBenchmarkTests.cs`):** Đo trên bản build ngoại tuyến C# 9.0 (`Debug` / .NET 10 SDK + `Stopwatch`) và khóa `0 B` heap allocation sau warmup bằng `GC.GetAllocatedBytesForCurrentThread()`. Khi chuyển sang Unity `6000.6.0f1` Editor Test Runner (`#if UNITY_EDITOR`), bài test tự động sử dụng `UnityEngine.TestTools.Constraints.Is.Not.AllocatingGCMemory()`. Lưu ý ở `N = 200` và `500` trên vùng `48 x 28` với `maxRadius = 6.0f` (`cellSize = 2.5f`), mỗi đơn vị quét `5 x 5 = 25` ô lân cận — chi phí `SpatialHashGrid` tăng tuyến tính `O(N)` trong khi Naive tăng bậc hai `O(N^2)`.
 
 ---
 
