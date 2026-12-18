@@ -14,8 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: EvoSummon.Data::EvoSummon.Data.Units.UnitStatsSO
   _archetype: 2
   _affinity: 0
-  _maxHealth: 65
+  _maxHealth: 70
   _moveSpeed: 3.2
   _detectionRadius: 9
   _attackRange: 5.5
   _stoppingDistance: 5
+  _attackKind: 2
+  _attackDamage: 16
+  _attackCooldownTicks: 28
+  _aoeRadius: 2.5
+  _projectileSpeed: 14

@@ -1,3 +1,4 @@
+using EvoSummon.Core.Combat;
 using EvoSummon.Data.Cards;
 using UnityEngine;
 
@@ -26,6 +27,17 @@ namespace EvoSummon.Data.Units
         [Min(0.1f)]
         [SerializeField] private float _stoppingDistance = 1.25f;
 
+        [Header("Combat")]
+        [SerializeField] private AttackKind _attackKind = AttackKind.Melee;
+        [Min(1)]
+        [SerializeField] private int _attackDamage = 15;
+        [Min(1)]
+        [SerializeField] private int _attackCooldownTicks = 20;
+        [Min(0f)]
+        [SerializeField] private float _aoeRadius = 0f;
+        [Min(0.1f)]
+        [SerializeField] private float _projectileSpeed = 16f;
+
         public UnitArchetype Archetype => _archetype;
         public ElementAffinity Affinity => _affinity;
         public int MaxHealth => _maxHealth;
@@ -33,5 +45,10 @@ namespace EvoSummon.Data.Units
         public float DetectionRadius => _detectionRadius;
         public float AttackRange => _attackRange;
         public float StoppingDistance => _stoppingDistance;
+        public AttackKind AttackKind => _attackKind;
+        public int AttackDamage => _attackDamage;
+        public int AttackCooldownTicks => _attackCooldownTicks;
+        public float AoeRadius => _aoeRadius;
+        public float ProjectileSpeed => _projectileSpeed;
     }
 }
