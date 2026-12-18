@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9bb1cb24dd908e4ea1312c4c8945f59, type: 3}
+  m_Name: SO_EvoGraph_Default
+  m_EditorClassIdentifier: EvoSummon.Data::EvoSummon.Data.Evolution.EvolutionGraphSO
+  _rules:
+  - Archetype: 0
+    FromTier: 1
+    CatalystAffinity: 1
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 1, g: 0.38, b: 0.15, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 0
+    FromTier: 1
+    CatalystAffinity: 2
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 0.25, g: 0.78, b: 1, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 0
+    FromTier: 1
+    CatalystAffinity: 3
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 1, g: 0.88, b: 0.2, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 0
+    FromTier: 2
+    CatalystAffinity: 1
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 1, g: 0.15, b: 0.05, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 0
+    FromTier: 2
+    CatalystAffinity: 2
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 0.1, g: 0.48, b: 1, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 0
+    FromTier: 2
+    CatalystAffinity: 3
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 1, g: 0.96, b: 0.45, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 1
+    FromTier: 1
+    CatalystAffinity: 1
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 1, g: 0.38, b: 0.15, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 1
+    FromTier: 1
+    CatalystAffinity: 2
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 0.25, g: 0.78, b: 1, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 1
+    FromTier: 1
+    CatalystAffinity: 3
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 1, g: 0.88, b: 0.2, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 1
+    FromTier: 2
+    CatalystAffinity: 1
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 1, g: 0.15, b: 0.05, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 1
+    FromTier: 2
+    CatalystAffinity: 2
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 0.1, g: 0.48, b: 1, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 1
+    FromTier: 2
+    CatalystAffinity: 3
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 1, g: 0.96, b: 0.45, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 2
+    FromTier: 1
+    CatalystAffinity: 1
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 1, g: 0.38, b: 0.15, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 2
+    FromTier: 1
+    CatalystAffinity: 2
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 0.25, g: 0.78, b: 1, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 2
+    FromTier: 1
+    CatalystAffinity: 3
+    ToTier: 2
+    FlatHealth: 40
+    FlatDamage: 10
+    FlatMoveSpeed: 0.25
+    HealthMultiplier: 1.2
+    DamageMultiplier: 1.2
+    MoveSpeedMultiplier: 1.05
+    TintColor: {r: 1, g: 0.88, b: 0.2, a: 1}
+    ScaleMultiplier: 1.25
+  - Archetype: 2
+    FromTier: 2
+    CatalystAffinity: 1
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 1, g: 0.15, b: 0.05, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 2
+    FromTier: 2
+    CatalystAffinity: 2
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 0.1, g: 0.48, b: 1, a: 1}
+    ScaleMultiplier: 1.55
+  - Archetype: 2
+    FromTier: 2
+    CatalystAffinity: 3
+    ToTier: 3
+    FlatHealth: 90
+    FlatDamage: 25
+    FlatMoveSpeed: 0.5
+    HealthMultiplier: 1.5
+    DamageMultiplier: 1.45
+    MoveSpeedMultiplier: 1.12
+    TintColor: {r: 1, g: 0.96, b: 0.45, a: 1}
+    ScaleMultiplier: 1.55

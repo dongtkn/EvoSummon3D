@@ -42,6 +42,14 @@ namespace EvoSummon.Presentation.Units
             _agent.stoppingDistance = stats.StoppingDistance;
         }
 
+        public void ApplyMoveSpeed(float moveSpeed)
+        {
+            if (_agent != null && moveSpeed > 0f && !float.IsInfinity(moveSpeed))
+            {
+                _agent.speed = moveSpeed;
+            }
+        }
+
         public void WarpTo(SimVector2 spawnPos, float yHeight = 0f)
         {
             _hasDestination = false;

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1660978266142752398}
   - component: {fileID: 1264470875165671965}
   - component: {fileID: 5708458329680716476}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: PF_Unit_Vanguard_T1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
