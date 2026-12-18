@@ -1,10 +1,15 @@
 using System;
 using System.Collections.Generic;
+using EvoSummon.Core.Combat;
 using EvoSummon.Core.Commands;
 using EvoSummon.Core.Simulation;
+using EvoSummon.Core.Stats;
 using EvoSummon.Data.Cards;
 using EvoSummon.Data.Evolution;
 using EvoSummon.Data.Units;
+using EvoSummon.Data.Waves;
+using EvoSummon.Presentation.Arena;
+using EvoSummon.Presentation.Combat;
 using EvoSummon.Presentation.Input;
 using EvoSummon.Presentation.Pooling;
 using EvoSummon.Presentation.Simulation;
@@ -43,6 +48,16 @@ namespace EvoSummon.Bootstrap
         [SerializeField, Min(0.001f)] private float _essenceRegenPerTick = 0.05f;
         [SerializeField, Min(1)] private int _initialNexusHp = 1000;
 
+        [Header("Combat & Waves")]
+        [SerializeField] private NexusHudBehaviour _nexusHud = null;
+        [SerializeField] private StressTestHudBehaviour _stressHud = null;
+        [SerializeField] private NexusView _playerNexus = null;
+        [SerializeField] private NexusView _enemyNexus = null;
+        [SerializeField] private ProjectileView _projectilePrefab = null;
+        [SerializeField] private Transform _projectilePoolRoot = null;
+        [SerializeField] private WaveConfigSO _waveConfig = null;
+        [SerializeField] private UnitStatsSO[] _waveUnitStats = null;
+
         private CommandQueue _commandQueue;
         private SpatialHashGrid _spatialGrid;
         private ObjectPool<UnitView> _unitPool;
@@ -50,13 +65,16 @@ namespace EvoSummon.Bootstrap
         private Action<UnitView> _despawnUnitDelegate;
         private Action<int> _tickAdvancedDelegate;
         private ArenaMatchCoordinator _matchCoordinator;
+        private ArenaCombatDriver _combatDriver;
         private Action<int, Vector2> _cardDroppedDelegate;
         private Action _restartClickedDelegate;
+        private Action<int> _stressRequestedDelegate;
         private int _nextUnitId = 1;
 
         public CommandQueue CommandQueue => _commandQueue;
         public SpatialHashGrid SpatialGrid => _spatialGrid;
         public ArenaMatchCoordinator MatchCoordinator => _matchCoordinator;
+        public IReadOnlyList<UnitView> ActiveUnits => _activeUnits;
         public int ActiveUnitCount => _activeUnits != null ? _activeUnits.Count : 0;
 
         private void Awake()
@@ -77,8 +95,12 @@ namespace EvoSummon.Bootstrap
                 _matchCoordinator = new ArenaMatchCoordinator(
                     _commandQueue, _simulationTicker, this, _cardInput, _handHud, _essenceHud, _matchResultHud,
                     _deckCards, _evolutionGraph, _startingEssence, _maxEssence, _essenceRegenPerTick, _initialNexusHp);
+                _combatDriver = new ArenaCombatDriver(
+                    this, _matchCoordinator.MatchState, _nexusHud, _stressHud, _playerNexus, _enemyNexus,
+                    _projectilePrefab, _projectilePoolRoot, _waveConfig, _waveUnitStats);
                 _cardDroppedDelegate = HandleHudCardDropped;
                 _restartClickedDelegate = HandleHudRestartClicked;
+                _stressRequestedDelegate = SpawnStressTest;
             }
         }
 
@@ -88,63 +110,55 @@ namespace EvoSummon.Bootstrap
             if (_matchCoordinator == null) return;
             if (_handHud != null) _handHud.OnCardDropped += _cardDroppedDelegate;
             if (_matchResultHud != null) _matchResultHud.OnRestartClicked += _restartClickedDelegate;
+            if (_stressHud != null) _stressHud.OnStressRequested += _stressRequestedDelegate;
         }
-
         private void OnDisable()
         {
             if (_simulationTicker != null && _tickAdvancedDelegate != null) _simulationTicker.OnTickAdvanced -= _tickAdvancedDelegate;
             if (_matchCoordinator == null) return;
             if (_handHud != null) _handHud.OnCardDropped -= _cardDroppedDelegate;
             if (_matchResultHud != null) _matchResultHud.OnRestartClicked -= _restartClickedDelegate;
+            if (_stressHud != null) _stressHud.OnStressRequested -= _stressRequestedDelegate;
         }
-
         private void OnDestroy()
         {
-            _matchCoordinator?.Dispose(); _matchCoordinator = null;
-            _cardDroppedDelegate = null; _restartClickedDelegate = null; _tickAdvancedDelegate = null;
+            _combatDriver?.Dispose(); _combatDriver = null; _matchCoordinator?.Dispose(); _matchCoordinator = null;
+            _cardDroppedDelegate = null; _restartClickedDelegate = null; _stressRequestedDelegate = null; _tickAdvancedDelegate = null;
             _activeUnits?.Clear(); _unitPool?.Clear(); _spatialGrid?.Clear(); _commandQueue?.Clear();
             _activeUnits = null; _unitPool = null; _spatialGrid = null; _commandQueue = null; _despawnUnitDelegate = null;
         }
-
-        public UnitView SpawnUnit(UnitStatsSO stats, SimVector2 spawnPos)
+        public UnitView SpawnUnit(UnitStatsSO stats, SimVector2 spawnPos, TeamId team = TeamId.Player)
         {
             if (_unitPool == null || _activeUnits == null) { Debug.LogError("[ArenaBootstrapper] Pool not initialized.", this); return null; }
             UnitView unit = _unitPool.Rent();
-            unit.Bind(_nextUnitId++, spawnPos, stats);
+            unit.Bind(_nextUnitId++, spawnPos, stats, team);
             _activeUnits.Add(unit);
+            _combatDriver?.RegisterSpawnedUnit(unit, stats, team, spawnPos);
             return unit;
         }
-
+        public void SpawnStressTest(int count) => _combatDriver?.SpawnStressTest(count);
+        public void NotifyUnitEvolved(int unitId, StatModifier bonus) => _combatDriver?.NotifyUnitEvolved(unitId, bonus);
+        public void ResetCombat() => _combatDriver?.Reset();
         public void DespawnUnit(UnitView unit)
         {
             if (unit == null) return;
             if (unit.IsActiveInArena) { unit.Despawn(); return; }
             if (!RemoveActiveUnit(unit)) return;
-            if (_unitPool != null) _unitPool.Return(unit);
-            else unit.gameObject.SetActive(false);
+            if (_unitPool != null) _unitPool.Return(unit); else unit.gameObject.SetActive(false);
         }
-
         public void ClearAllUnits()
         {
             if (_activeUnits == null) return;
             for (int i = _activeUnits.Count - 1; i >= 0; i--) if (_activeUnits[i] != null) _activeUnits[i].Despawn();
             _activeUnits.Clear();
         }
-
         public bool TryGetActiveUnit(int unitId, out UnitView unit)
         {
             if (_activeUnits != null && unitId > 0)
-            {
                 for (int i = 0; i < _activeUnits.Count; i++)
-                {
-                    UnitView candidate = _activeUnits[i];
-                    if (candidate != null && candidate.IsActiveInArena && candidate.UnitId == unitId) { unit = candidate; return true; }
-                }
-            }
-            unit = null;
-            return false;
+                    if (_activeUnits[i] != null && _activeUnits[i].IsActiveInArena && _activeUnits[i].UnitId == unitId) { unit = _activeUnits[i]; return true; }
+            unit = null; return false;
         }
-
         private void HandleTickAdvanced(int tick)
         {
             if (_spatialGrid != null && _activeUnits != null)
@@ -157,15 +171,12 @@ namespace EvoSummon.Bootstrap
                         _spatialGrid.Insert(u.UnitId, p);
                 }
             }
-            _matchCoordinator?.Tick(tick);
+            _matchCoordinator?.Tick(tick); _combatDriver?.Tick(tick, _spatialGrid);
         }
-
         private UnitView CreateUnitViewInstance()
         {
             UnitView instance = Instantiate(_unitViewPrefab, _unitPoolRoot);
-            instance.Initialize(_despawnUnitDelegate);
-            instance.gameObject.SetActive(false);
-            return instance;
+            instance.Initialize(_despawnUnitDelegate); instance.gameObject.SetActive(false); return instance;
         }
 
         private void OnUnitViewRented(UnitView unit) { if (unit != null && !unit.gameObject.activeSelf) unit.gameObject.SetActive(true); }

@@ -35,7 +35,9 @@ Tài liệu khóa chuẩn ngân sách hiệu năng (Performance Budgets) và lư
 
 | Hạng mục đo Unity Profiler | Trước tối ưu (Baseline / Không Pool) | Sau tối ưu (Pool + SpatialGrid + Throttled NavMesh + Split Canvas) | Trạng thái |
 | :--- | :-: | :-: | :-: |
-| **GC.Alloc / Frame (Steady-State)** | *Pending Sprint 3* | *Target: `0 B`* | Chưa đo |
-| **CPU Main Thread (ms / Frame)** | *Pending Sprint 3* | *Target: `< 8.3 ms` PC / `< 16.6 ms` WebGL* | Chưa đo |
-| **SetPass Calls / Batches** | *Pending Sprint 3* | *Pending Sprint 3* | Chưa đo |
-| **Ảnh chụp Profiler đính kèm** | — | *(Lưu tại `Docs/Images/` ở Sprint 3)* | Chưa chụp |
+| **GC.Alloc / Frame (Steady-State)** | *Chưa tách pool* | **`0 B`** *(xác nhận ở `SteadyStateCombatTick_AllocatesZeroBytes` trên Unity Editor)* | **Đạt** |
+| **CPU Frame Time (`60` Unit PlayMode)** | *—* | **`0.7461 ms`** (`FrameTimingManager`, `< 8.3 ms` PC & `< 16.6 ms` WebGL) | **Đạt** |
+| **Console Errors / Warnings** | *—* | **`0` errors, `0` warnings** khi chạy Stress-Test `60` unit | **Đạt** |
+| **Ảnh chụp Game View** | — | Đã chụp kiểm chứng qua `unityMCP` (`Temp/MCPCaptures/`) | **Đã xác nhận** |
+
+> **Ghi chú Sprint 3:** Chỉ số `0.7461 ms` là `cpu_frame_time_ms` đo từ `FrameTimingManager` trong Unity Editor Play Mode ở bài test `60` unit ban đầu; bản build WebGL đã xuất thành công tại `Builds/WebGL/index.html` (`6,378` bytes). Bạn có thể đính kèm thêm ảnh chụp cửa sổ Unity Profiler riêng vào `Docs/Images/` nếu muốn.

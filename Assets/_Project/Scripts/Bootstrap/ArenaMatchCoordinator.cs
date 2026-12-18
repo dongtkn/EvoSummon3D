@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EvoSummon.Core.Cards;
+using EvoSummon.Core.Combat;
 using EvoSummon.Core.Commands;
 using EvoSummon.Core.Evolution;
 using EvoSummon.Core.Match;
@@ -107,6 +108,7 @@ namespace EvoSummon.Bootstrap
             if (_disposed) return;
             _bootstrapper.ClearAllUnits(); _commandQueue.Clear(); _simulationTicker.Initialize(_commandQueue);
             _matchState.Reset(); _essence.Reset(); _deckSystem.Reset(); _lastProcessedTick = 0;
+            _bootstrapper.ResetCombat();
             ResetHudState();
         }
 
@@ -135,7 +137,8 @@ namespace EvoSummon.Bootstrap
                 _deckSystem.TryPlayHandSlot(handSlotIndex, out _); _bootstrapper.SpawnUnit(card.SummonStats, targetPos);
             }
             else if (card.Category == CardCategory.EvolutionCatalyst && targetUnitId > 0
-                && _bootstrapper.TryGetActiveUnit(targetUnitId, out UnitView unit) && unit.Stats != null)
+                && _bootstrapper.TryGetActiveUnit(targetUnitId, out UnitView unit)
+                && unit.Team == TeamId.Player && unit.Stats != null)
             {
                 int fromTier = unit.CurrentTier;
                 if (!_evolutionResolver.TryResolve((int)unit.Stats.Archetype, fromTier, (int)card.CatalystAffinity, out int nextTier, out StatModifier bonus)
@@ -143,6 +146,7 @@ namespace EvoSummon.Bootstrap
                 _deckSystem.TryPlayHandSlot(handSlotIndex, out _);
                 ResolveEvolutionVisual(unit.Stats.Archetype, fromTier, card.CatalystAffinity, out Color tint, out float scale);
                 unit.ApplyEvolutionVisual(nextTier, tint, scale, unit.Stats, bonus);
+                _bootstrapper.NotifyUnitEvolved(unit.UnitId, bonus);
             }
             else return;
             RefreshEssenceHud(_lastProcessedTick); RefreshHandHud();

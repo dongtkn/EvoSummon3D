@@ -1,4 +1,5 @@
 using System;
+using EvoSummon.Core.Combat;
 using EvoSummon.Core.Simulation;
 using EvoSummon.Core.Stats;
 using EvoSummon.Data.Units;
@@ -23,10 +24,12 @@ namespace EvoSummon.Presentation.Units
         private UnitStatsSO _stats;
         private int _unitId;
         private int _currentTier = 1;
+        private TeamId _team = TeamId.Player;
         private bool _isActiveInArena;
 
         public int UnitId => _unitId;
         public int CurrentTier => _currentTier;
+        public TeamId Team => _team;
         public UnitStatsSO Stats => _stats;
         public UnitNavSyncBehaviour NavSync => _navSync;
         public bool IsActiveInArena => _isActiveInArena;
@@ -55,17 +58,24 @@ namespace EvoSummon.Presentation.Units
             _onDespawn = onDespawn;
         }
 
-        public void Bind(int unitId, SimVector2 spawnPos, UnitStatsSO stats = null)
+        public void Bind(int unitId, SimVector2 spawnPos, UnitStatsSO stats = null, TeamId team = TeamId.Player)
         {
             if (!gameObject.activeSelf) gameObject.SetActive(true);
             _unitId = unitId;
             _stats = stats;
             _currentTier = 1;
+            _team = team;
             _isActiveInArena = true;
 
             if (_transform != null) _transform.localScale = _baseScale;
-            if (_propertyBlock != null) _propertyBlock.Clear();
-            if (_renderer != null) _renderer.SetPropertyBlock(null);
+            if (_renderer != null && _propertyBlock != null)
+            {
+                Color teamColor = team == TeamId.Enemy
+                    ? new Color(0.92f, 0.25f, 0.25f, 1f)
+                    : new Color(0.25f, 0.55f, 0.95f, 1f);
+                _propertyBlock.SetColor(_baseColorShaderId, teamColor);
+                _renderer.SetPropertyBlock(_propertyBlock);
+            }
 
             if (_navSync != null)
             {
