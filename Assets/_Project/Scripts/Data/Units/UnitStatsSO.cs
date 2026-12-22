@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace EvoSummon.Data.Units
 {
-    /// <summary>
-    /// Immutable runtime configuration asset defining base combat and navigation
-    /// parameters for a summonable or evolved unit archetype.
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_Unit_New", menuName = "EvoSummon/Data/Unit Stats")]
     public sealed class UnitStatsSO : ScriptableObject
     {

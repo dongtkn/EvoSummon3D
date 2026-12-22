@@ -2,9 +2,6 @@ using EvoSummon.Core.Simulation;
 
 namespace EvoSummon.Core.Combat
 {
-    /// <summary>
-    /// Immutable value-type combat event emitted by <see cref="CombatSimulation.Tick"/>.
-    /// </summary>
     public readonly struct CombatEvent
     {
         public readonly CombatEventKind Kind;

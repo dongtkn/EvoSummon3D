@@ -19,10 +19,6 @@ using UnityEngine;
 
 namespace EvoSummon.Bootstrap
 {
-    /// <summary>
-    /// Thin Scene Composition Root instantiating core simulation services, managing pooled arena unit views,
-    /// syncing positions into <see cref="SpatialHashGrid"/>, and hosting <see cref="ArenaMatchCoordinator"/>.
-    /// </summary>
     public sealed class ArenaBootstrapper : MonoBehaviour
     {
         [Header("Scene References")]

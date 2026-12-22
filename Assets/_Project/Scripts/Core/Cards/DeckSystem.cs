@@ -3,10 +3,6 @@ using System.Collections.Generic;
 
 namespace EvoSummon.Core.Cards
 {
-    /// <summary>
-    /// Deterministic, seeded card deck, hand, and discard cycle manager.
-    /// Pre-allocates internal buffers so steady-state <see cref="TryPlayHandSlot"/> allocates 0 B.
-    /// </summary>
     public sealed class DeckSystem
     {
         public const int EmptySlotCardId = -1;
@@ -18,16 +14,12 @@ namespace EvoSummon.Core.Cards
         private readonly int _seed;
         private Random _random;
 
-        /// <summary>Gets the fixed number of slots in the player's active hand.</summary>
         public int HandSize => _hand.Length;
 
-        /// <summary>Gets the current number of cards remaining in the draw pile.</summary>
         public int DrawPileCount => _drawPile.Count;
 
-        /// <summary>Gets the current number of cards waiting in the discard pile.</summary>
         public int DiscardPileCount => _discardPile.Count;
 
-        /// <summary>Initializes a new <see cref="DeckSystem"/> with fixed hand capacity and deterministic PRNG seed.</summary>
         public DeckSystem(int handSize = 4, int seed = 0)
         {
             if (handSize <= 0)
@@ -46,7 +38,6 @@ namespace EvoSummon.Core.Cards
             _random = new Random(seed);
         }
 
-        /// <summary>Loads the deck template from <paramref name="deckCardIds"/> and deals a fresh deterministic hand.</summary>
         public void Initialize(IReadOnlyList<int> deckCardIds)
         {
             if (deckCardIds == null) { throw new ArgumentNullException(nameof(deckCardIds)); }
@@ -66,7 +57,6 @@ namespace EvoSummon.Core.Cards
             Reset();
         }
 
-        /// <summary>Re-seeds the PRNG, rebuilds and shuffles the draw pile from the template deck, and refills the hand.</summary>
         public void Reset()
         {
             _random = new Random(_seed);
@@ -79,17 +69,12 @@ namespace EvoSummon.Core.Cards
             for (int i = 0; i < _hand.Length; i++) { DrawToHandSlot(i); }
         }
 
-        /// <summary>Returns the card ID in <paramref name="slotIndex"/>, or <see cref="EmptySlotCardId"/> if out of range.</summary>
         public int GetHandCardId(int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= _hand.Length) { return EmptySlotCardId; }
             return _hand[slotIndex];
         }
 
-        /// <summary>
-        /// Plays the card in <paramref name="slotIndex"/>, discards it, and draws a replacement with 0 B allocation.
-        /// Auto-reshuffles the discard pile back into the draw pile when the draw pile is empty.
-        /// </summary>
         public bool TryPlayHandSlot(int slotIndex, out int playedCardId)
         {
             if (slotIndex < 0 || slotIndex >= _hand.Length)

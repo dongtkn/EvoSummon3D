@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace EvoSummon.Presentation.Camera
 {
-    /// <summary>
-    /// Static top-down tactical camera positioned at a fixed angle over the arena
-    /// with zero per-frame Update overhead and zero runtime heap allocations.
-    /// </summary>
     public sealed class TopDownCameraBehaviour : MonoBehaviour
     {
         [Header("Top-Down Framing")]

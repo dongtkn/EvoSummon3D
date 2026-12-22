@@ -7,10 +7,6 @@ using UnityEngine.UI;
 
 namespace EvoSummon.UI.HUD
 {
-    /// <summary>
-    /// Individual uGUI card slot handling card binding and pointer drag-and-drop
-    /// onto the arena without referencing Presentation assemblies.
-    /// </summary>
     public sealed class CardSlotView : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
         [Header("UI References")]

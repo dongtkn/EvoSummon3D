@@ -2,9 +2,6 @@ using UnityEngine;
 
 namespace EvoSummon.Presentation.Arena
 {
-    /// <summary>
-    /// 3D Nexus presentation view providing allocation-free hit-flash feedback via MaterialPropertyBlock.
-    /// </summary>
     public sealed class NexusView : MonoBehaviour
     {
         [SerializeField] private Color _baseColor = Color.white;

@@ -5,10 +5,6 @@ using UnityEngine.AI;
 
 namespace EvoSummon.Presentation.Units
 {
-    /// <summary>
-    /// Bridges <see cref="NavMeshAgent"/> steering and <see cref="SimVector2"/> coordinates
-    /// with distance and tick-interval repath throttling for 0 B steady-state GC.
-    /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class UnitNavSyncBehaviour : MonoBehaviour
     {

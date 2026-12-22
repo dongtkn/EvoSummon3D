@@ -36,8 +36,9 @@ Tài liệu khóa chuẩn ngân sách hiệu năng (Performance Budgets) và lư
 | Hạng mục đo Unity Profiler | Trước tối ưu (Baseline / Không Pool) | Sau tối ưu (Pool + SpatialGrid + Throttled NavMesh + Split Canvas) | Trạng thái |
 | :--- | :-: | :-: | :-: |
 | **GC.Alloc / Frame (Steady-State)** | *Chưa tách pool* | **`0 B`** *(xác nhận ở `SteadyStateCombatTick_AllocatesZeroBytes` trên Unity Editor)* | **Đạt** |
-| **CPU Frame Time (`60` Unit PlayMode)** | *—* | **`0.7461 ms`** (`FrameTimingManager`, `< 8.3 ms` PC & `< 16.6 ms` WebGL) | **Đạt** |
-| **Console Errors / Warnings** | *—* | **`0` errors, `0` warnings** khi chạy Stress-Test `60` unit | **Đạt** |
-| **Ảnh chụp Game View** | — | Đã chụp kiểm chứng qua `unityMCP` (`Temp/MCPCaptures/`) | **Đã xác nhận** |
+| **CPU Frame Time (`60` Unit PlayMode)** | *—* | **`0.3138 ms`** (`FrameTimingManager`, `< 8.3 ms` PC & `< 16.6 ms` WebGL) | **Đạt** |
+| **CPU Frame Time (`+40` Stress Wave)** | *—* | **`0.6480 ms`** (`FrameTimingManager`, `< 8.3 ms` PC & `< 16.6 ms` WebGL) | **Đạt** |
+| **Console Errors / Warnings** | *—* | **`0` errors, `0` warnings** khi chạy Stress-Test | **Đạt** |
+| **Ảnh chụp Game View** | — | [stress_test_60_units.png](Images/stress_test_60_units.png) & [stress_test_100_units.png](Images/stress_test_100_units.png) | **Đã xác nhận** |
 
-> **Ghi chú Sprint 3:** Chỉ số `0.7461 ms` là `cpu_frame_time_ms` đo từ `FrameTimingManager` trong Unity Editor Play Mode ở bài test `60` unit ban đầu; bản build WebGL đã xuất thành công tại `Builds/WebGL/index.html` (`6,378` bytes). Bạn có thể đính kèm thêm ảnh chụp cửa sổ Unity Profiler riêng vào `Docs/Images/` nếu muốn.
+> **Ghi chú Sprint 4:** Đã đo lại trực tiếp qua `unityMCP` `FrameTimingManager` trong Unity Editor `6000.6.0f1` (`0.3138 ms` ở `64` unit active, `0.6480 ms` ở đợt `+40` tiếp theo). `GC.Alloc` của vòng lặp Core được khóa `0 B` tại `SteadyStateCombatTick_AllocatesZeroBytes` (`52/52` EditMode tests).

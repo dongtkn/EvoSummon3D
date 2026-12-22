@@ -5,9 +5,6 @@ using UnityEngine.UI;
 
 namespace EvoSummon.UI.HUD
 {
-    /// <summary>
-    /// uGUI HUD control for triggering 60+ unit combat stress tests and displaying active unit count (0 B GC).
-    /// </summary>
     public sealed class StressTestHudBehaviour : MonoBehaviour
     {
         [SerializeField] private Button _stressButton = null;

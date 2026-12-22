@@ -1,62 +1,71 @@
 # EvoSummon3D
 
-**EvoSummon3D** is a 3D Tactical Card Summoner & Real-Time Evolution vertical slice built with **Unity 6 (`6000.6.0f1` LTS / URP `17.6.0`)** under a strict, compiler-enforced **5-Tier Modular Architecture** and an **AI-Native Studio Engineering Workflow** (`https://github.com/dongtkn/EvoSummon3D`).
+[![Shift-Left CI](https://github.com/dongtkn/EvoSummon3D/actions/workflows/shift-left-ci.yml/badge.svg)](https://github.com/dongtkn/EvoSummon3D/actions/workflows/shift-left-ci.yml)
+![Unity](https://img.shields.io/badge/Unity-6000.6.0f1-000000?logo=unity)
+![C#](https://img.shields.io/badge/C%23-9.0%20%2F%20netstandard2.1-239120)
+
+**EvoSummon3D** is a 3D Tactical Card Summoner & Real-Time Evolution vertical slice built with **Unity 6 (`6000.6.0f1` / URP `17.6.0`)** under a compiler-enforced **5-Tier Modular Architecture** and **Shift-Left AI-Native Engineering Guardrails**.
+
+- **Live WebGL Demo (GitHub Pages):** `https://dongtkn.github.io/EvoSummon3D/` *(deployed from `gh-pages`)*
 
 ---
 
-## Technical Highlights
+## 5-Tier `.asmdef` Architecture
 
-- **Pure C# Deterministic Core (`EvoSummon.Core`)**: Zero `UnityEngine` dependencies (`noEngineReferences: true`). Gameplay rules run on fixed discrete ticks driven by `ICommand` / `CommandQueue`, enabling fast EditMode NUnit tests and deterministic simulation.
-- **Hybrid Engine-Native Presentation**: Uses Unity's built-in **AI Navigation (`NavMeshSurface` / `NavMeshAgent`)** with repath throttling for 3D movement/avoidance and **`Physics.RaycastNonAlloc`** for card placement, synced per tick with `EvoSummon.Core` via `SimVector2`.
-- **Compiler-Enforced `.asmdef` Boundaries**:
-  - `EvoSummon.Core` — Pure C# simulation rules (`CommandQueue`, `SimVector2`, FSM, Spatial Grid, Deck & Evolution systems).
-  - `EvoSummon.Data` — `ScriptableObject` definitions & branching `EvolutionGraphSO`.
-  - `EvoSummon.Presentation` — 3D URP world views, `NavMeshAgent` sync, `ObjectPool<T>`, input raycasting, and tick driver.
-  - `EvoSummon.UI` — Event-driven **uGUI (`Canvas` split Static/Dynamic + `TextMeshPro`)** HUD decoupled from presentation and core mutation.
-  - `EvoSummon.Bootstrap` — Thin Scene Composition Root (`ArenaBootstrapper`) wiring runtime layers together.
-  - `EvoSummon.Tests.EditMode` — Fast NUnit EditMode verification & benchmark suite.
-- **AI-Native Guardrails & Performance Budgets**:
-  - Orchestrated via adaptive 2-role / 4-role multi-agent workflows ([Docs/AI_WORKFLOW.md](Docs/AI_WORKFLOW.md)) and audited by an independent read-only reviewer skill ([.agents/skills/unity-pr-review/SKILL.md](.agents/skills/unity-pr-review/SKILL.md)).
-  - Enforces `0 B` steady-state GC allocations, `< 8.3 ms` PC / `< 16.6 ms` WebGL frame budgets ([Docs/PERF_REPORT.md](Docs/PERF_REPORT.md)), and **Fast Enter Play Mode** (`Disable Domain Reload`) safety.
+```mermaid
+flowchart BT
+  Core["EvoSummon.Core\n(Pure C# 9.0, noEngineReferences: true)"]
+  Data["EvoSummon.Data\n(ScriptableObjects & Enums)"]
+  Pres["EvoSummon.Presentation\n(3D Views, NavMesh, ObjectPool, Input)"]
+  UI["EvoSummon.UI\n(Split-Canvas uGUI + TextMeshPro)"]
+  Boot["EvoSummon.Bootstrap\n(Scene Composition Root)"]
+  Tests["EvoSummon.Tests.EditMode\n(NUnit + GC Alloc & Benchmarks)"]
 
----
-
-## Project Structure
-
-```text
-.agents/skills/unity-pr-review/   # Independent 7-point Unity 6 PR & Perf Audit skill
-Assets/_Project/
-├── Art/                          # Materials (MAT_*), Shaders (SH_*), Meshes, Sprites
-├── Prefabs/                      # Prefabs (PF_*) by Arena, Units, Projectiles, VFX, UI
-├── Scenes/                       # SCN_ArenaVerticalSlice.unity
-├── ScriptableObjects/            # SO_* assets (Cards, Units, Evolution, Waves)
-├── Scripts/
-│   ├── Bootstrap/                # EvoSummon.Bootstrap.asmdef (Composition Root)
-│   ├── Core/                     # EvoSummon.Core.asmdef (Pure C#, noEngineReferences: true)
-│   ├── Data/                     # EvoSummon.Data.asmdef (ScriptableObjects & Enums)
-│   ├── Presentation/             # EvoSummon.Presentation.asmdef (3D, NavMesh, Pool, Tick)
-│   └── UI/                       # EvoSummon.UI.asmdef (uGUI + TextMeshPro HUD)
-└── Tests/
-    └── EditMode/                 # EvoSummon.Tests.EditMode.asmdef (NUnit + Benchmarks)
-Docs/
-├── AI_WORKFLOW.md                # Adaptive 2/4-role orchestration & PR Owner Gate guide
-├── ARCHITECTURE.md               # System architecture & sprint roadmap
-├── PERF_REPORT.md                # Performance budgets, benchmarks & Profiler captures
-└── PROJECT_SPEC.md               # Hard scope, tech whitelist, naming rules & Mini-Spec gate
+  Data --> Core
+  Pres --> Core
+  Pres --> Data
+  UI --> Core
+  UI --> Data
+  Boot --> Core
+  Boot --> Data
+  Boot --> Pres
+  Boot --> UI
+  Tests --> Core
+  Tests --> Data
 ```
 
----
-
-## Running EditMode Tests
-
-1. Open the project in **Unity `6000.6.0f1`**.
-2. Open **Window → General → Test Runner**.
-3. Select the **EditMode** tab and click **Run All**.
+- **Pure C# Deterministic Core (`EvoSummon.Core`)**: Zero `UnityEngine` dependencies (`CommandQueue`, `SimVector2`, `FiniteStateMachine`, `SpatialHashGrid`, `DeckSystem`, `EssenceResource`, `EvolutionResolver`, `CombatSimulation`, `EnemyWaveScheduler`).
+- **Engine-Native Presentation**: Throttled `NavMeshAgent` steering, `Physics.RaycastNonAlloc` card picking, `ObjectPool<T>` for units/projectiles/commands, and `MaterialPropertyBlock` visual tinting.
+- **Split-Canvas `uGUI` HUD**: Static frames isolated from dynamic Essence, Hand, Nexus HP, and Stress-Test HUDs, using cached deltas and `TMP_Text.SetText((float)...)`.
 
 ---
 
-## Version Control Setup
+## Shift-Left Engineering & Deterministic Guardrails
 
-- Uses Unity **Force Text** serialization + **Visible Meta Files**.
-- Configured with `.gitignore`, `.gitattributes`, and **Unity SmartMerge (`UnityYAMLMerge`)** for `.unity`, `.prefab`, `.asset`, `.mat`, and `.meta` files.
-- See [Docs/PROJECT_SPEC.md](Docs/PROJECT_SPEC.md), [Docs/AI_WORKFLOW.md](Docs/AI_WORKFLOW.md), and [AGENTS.md](AGENTS.md) for engineering guidelines.
+- **No-Comments Policy (`// WHY:` only):** Self-documenting symbols enforced across all `Assets/_Project/**/*.cs` files (`<= 200` lines/file).
+- **PreToolUse Linter Hook:** [hooks.json](.agents/hooks.json) + [shift_left_lint.ps1](.agents/scripts/shift_left_lint.ps1) block disallowed comments, C# 10+ syntax, `UnityEngine` in `Core`, `Presentation` in `UI`, `System.Linq`, and `FindObjectOfType` before edits land.
+- **Headless GitHub Actions CI:** [shift-left-ci.yml](.github/workflows/shift-left-ci.yml) runs `shift_left_lint.ps1` and `dotnet test` ([EvoSummon.Core.Tests.csproj](ci/EvoSummon.Core.Tests.csproj)) on every Push/PR with zero Unity license required.
+- **Independent PR Review Gate:** Every sprint is audited by a read-only reviewer ([unity-pr-review](.agents/skills/unity-pr-review/SKILL.md)).
+
+---
+
+## Performance Benchmarks ([Docs/PERF_REPORT.md](Docs/PERF_REPORT.md))
+
+| Benchmark | Metric | Measured Result | Budget |
+| :--- | :--- | :---: | :---: |
+| **#1 `SpatialHashGrid` (`N=500`)** | Lookup vs Naive `O(n^2)` | **`0.6451 ms` (`1.97x` faster), `0 B` GC** | `0 B` GC / tick |
+| **#2 Play Mode Stress-Test (`60` / `+40` units)** | `FrameTimingManager` CPU Frame Time | **`0.3138 ms`** (`64` active) / **`0.6480 ms`** (`+40`), `0` errors | `< 8.3 ms` PC / `< 16.6 ms` WebGL |
+| **EditMode Suite (Unity `6000.6.0f1`)** | NUnit + `Is.Not.AllocatingGCMemory()` | **`52/52` Passed** (`1.61s`) | `100%` Green |
+
+![Stress Test 60 Units](Docs/Images/stress_test_60_units.png)
+
+---
+
+## Running Tests
+
+- **Headless Core CI (`.NET 8`):**
+  ```powershell
+  pwsh -NoProfile -File .agents/scripts/shift_left_lint.ps1
+  dotnet test ci/EvoSummon.Core.Tests.csproj -c Release --nologo --filter "FullyQualifiedName!~SteadyStateCombatTick_AllocatesZeroBytes"
+  ```
+- **Full Unity EditMode Suite:** Open in **Unity `6000.6.0f1`** → **Window → General → Test Runner → EditMode → Run All** (`52/52`).

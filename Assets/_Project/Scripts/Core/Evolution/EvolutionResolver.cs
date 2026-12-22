@@ -4,10 +4,6 @@ using EvoSummon.Core.Stats;
 
 namespace EvoSummon.Core.Evolution
 {
-    /// <summary>
-    /// Pure C# lookup table resolving deterministic T1 -> T2 -> T3 unit evolutions by archetype and catalyst.
-    /// Stores flat value-type rules in a pre-allocated list so <see cref="TryResolve"/> allocates 0 B.
-    /// </summary>
     public sealed class EvolutionResolver
     {
         public const int MinTier = 1;
@@ -33,22 +29,17 @@ namespace EvoSummon.Core.Evolution
 
         private readonly List<Rule> _rules;
 
-        /// <summary>Initializes a new <see cref="EvolutionResolver"/> with pre-allocated rule capacity.</summary>
         public EvolutionResolver(int initialCapacity = 32)
         {
             int capacity = initialCapacity > 0 ? initialCapacity : 32;
             _rules = new List<Rule>(capacity);
         }
 
-        /// <summary>Removes all registered evolution rules while retaining buffer capacity.</summary>
         public void Clear()
         {
             _rules.Clear();
         }
 
-        /// <summary>
-        /// Registers or updates an evolution transition rule from <paramref name="fromTier"/> to <paramref name="toTier"/>.
-        /// </summary>
         public void RegisterRule(int archetypeId, int fromTier, int catalystId, int toTier, StatModifier bonus)
         {
             if (fromTier < MinTier || fromTier >= MaxTier)
@@ -80,9 +71,6 @@ namespace EvoSummon.Core.Evolution
             _rules.Add(new Rule(archetypeId, fromTier, catalystId, toTier, bonus));
         }
 
-        /// <summary>
-        /// Attempts to resolve an evolution transition for the given archetype, tier, and catalyst with 0 B allocation.
-        /// </summary>
         public bool TryResolve(
             int archetypeId,
             int currentTier,

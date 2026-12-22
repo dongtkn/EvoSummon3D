@@ -4,11 +4,6 @@ using System.Runtime.CompilerServices;
 
 namespace EvoSummon.Presentation.Pooling
 {
-    /// <summary>
-    /// Allocation-free object pool with O(1) reference-identity double-return protection
-    /// compatible with netstandard2.1 and UnityEngine.Object subclasses.
-    /// </summary>
-    /// <typeparam name="T">Pooled reference type.</typeparam>
     public sealed class ObjectPool<T> where T : class
     {
         private sealed class IdentityComparer : IEqualityComparer<T>

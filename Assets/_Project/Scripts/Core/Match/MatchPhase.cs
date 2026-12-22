@@ -1,8 +1,5 @@
 namespace EvoSummon.Core.Match
 {
-    /// <summary>
-    /// Represents the lifecycle state of an arena match.
-    /// </summary>
     public enum MatchPhase
     {
         Playing = 0,

@@ -4,10 +4,6 @@ using UnityEngine.UI;
 
 namespace EvoSummon.UI.HUD
 {
-    /// <summary>
-    /// Dynamic uGUI HUD view displaying player Essence and simulation tick count
-    /// with cached change detection and zero steady-state GC allocations.
-    /// </summary>
     public sealed class EssenceHudBehaviour : MonoBehaviour, IEssenceHudView
     {
         [Header("UI References")]

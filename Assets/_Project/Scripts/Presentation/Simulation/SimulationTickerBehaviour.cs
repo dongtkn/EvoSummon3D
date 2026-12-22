@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace EvoSummon.Presentation.Simulation
 {
-    /// <summary>
-    /// Bridges Unity's variable frame delta time to deterministic simulation ticks
-    /// and drives the injected core <see cref="CommandQueue"/> with zero steady-state GC allocations.
-    /// </summary>
     public sealed class SimulationTickerBehaviour : MonoBehaviour
     {
         public event Action<int> OnTickAdvanced;

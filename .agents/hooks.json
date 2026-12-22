@@ -1,0 +1,16 @@
+{
+  "shift-left-csharp-lint": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/shift_left_lint.ps1 -Hook",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

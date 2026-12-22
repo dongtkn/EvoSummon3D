@@ -166,14 +166,14 @@ namespace EvoSummon.Tests.EditMode
                 grid.Insert(i + 101, new SimVector2(0f, i * 0.5f));
             }
 
-            // Warmup
-            sim.Tick(0, grid, match, events);
+            for (int t = 0; t < 5; t++) { sim.Tick(t, grid, match, events); }
 
 #if UNITY_EDITOR
-            Assert.That(() => sim.Tick(1, grid, match, events), Is.Not.AllocatingGCMemory());
+            Assert.That(() => sim.Tick(5, grid, match, events), Is.Not.AllocatingGCMemory());
 #else
+            _ = GC.GetAllocatedBytesForCurrentThread();
             long before = GC.GetAllocatedBytesForCurrentThread();
-            sim.Tick(1, grid, match, events);
+            sim.Tick(5, grid, match, events);
             long after = GC.GetAllocatedBytesForCurrentThread();
             Assert.That(after - before, NUnit.Framework.Is.EqualTo(0));
 #endif

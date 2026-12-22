@@ -85,3 +85,8 @@ crashlytics-build.properties
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Shift-Left CI build artifacts
+ci/bin/
+ci/obj/
+!ci/EvoSummon.Core.Tests.csproj

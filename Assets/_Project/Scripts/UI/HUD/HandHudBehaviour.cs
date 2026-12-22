@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace EvoSummon.UI.HUD
 {
-    /// <summary>
-    /// Manages the active 4-card hand UI bar and forwards slot drop events
-    /// with symmetric lifecycle subscriptions and 0 B steady-state allocations.
-    /// </summary>
     public sealed class HandHudBehaviour : MonoBehaviour
     {
         [SerializeField] private CardSlotView[] _slots = null;
