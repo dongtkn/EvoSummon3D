@@ -7,9 +7,6 @@ using UnityEngine.UI;
 
 namespace EvoSummon.UI.HUD
 {
-    /// <summary>
-    /// End-of-match overlay displaying Victory or Defeat and dispatching restart requests.
-    /// </summary>
     public sealed class MatchResultHudBehaviour : MonoBehaviour
     {
         private const string VictoryLabel = "VICTORY";

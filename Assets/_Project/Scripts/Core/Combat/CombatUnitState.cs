@@ -2,9 +2,6 @@ using EvoSummon.Core.Simulation;
 
 namespace EvoSummon.Core.Combat
 {
-    /// <summary>
-    /// Mutable simulation state for a single active unit in <see cref="CombatSimulation"/>.
-    /// </summary>
     public struct CombatUnitState
     {
         public int UnitId;

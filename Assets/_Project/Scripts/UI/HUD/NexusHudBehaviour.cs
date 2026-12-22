@@ -4,9 +4,6 @@ using UnityEngine.UI;
 
 namespace EvoSummon.UI.HUD
 {
-    /// <summary>
-    /// Event-driven uGUI HUD displaying Player and Enemy Nexus HP with cached delta updates (0 B GC).
-    /// </summary>
     public sealed class NexusHudBehaviour : MonoBehaviour
     {
         [SerializeField] private Slider _playerSlider = null;

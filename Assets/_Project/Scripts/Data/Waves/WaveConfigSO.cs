@@ -4,9 +4,6 @@ using UnityEngine;
 
 namespace EvoSummon.Data.Waves
 {
-    /// <summary>
-    /// Immutable wave schedule configuration defining enemy spawn timing and lane assignments.
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_Wave_New", menuName = "EvoSummon/Data/Wave Config")]
     public sealed class WaveConfigSO : ScriptableObject
     {

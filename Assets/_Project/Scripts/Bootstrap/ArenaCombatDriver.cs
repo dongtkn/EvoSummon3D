@@ -17,9 +17,6 @@ using UnityEngine;
 
 namespace EvoSummon.Bootstrap
 {
-    /// <summary>
-    /// Bridges Core CombatSimulation and EnemyWaveScheduler with Presentation views and UI HUDs (0 B steady-state GC).
-    /// </summary>
     public sealed class ArenaCombatDriver : IDisposable
     {
         private readonly ArenaBootstrapper _bootstrapper;

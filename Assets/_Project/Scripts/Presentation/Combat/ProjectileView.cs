@@ -3,9 +3,6 @@ using UnityEngine;
 
 namespace EvoSummon.Presentation.Combat
 {
-    /// <summary>
-    /// Pooled 3D projectile bolt that travels linearly from start to target and returns to its pool on arrival.
-    /// </summary>
     public sealed class ProjectileView : MonoBehaviour
     {
         private Transform _transform;

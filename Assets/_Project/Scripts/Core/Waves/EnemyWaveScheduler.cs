@@ -2,9 +2,6 @@ using System.Collections.Generic;
 
 namespace EvoSummon.Core.Waves
 {
-    /// <summary>
-    /// Deterministic cyclic enemy wave scheduler with 0 B steady-state heap allocations.
-    /// </summary>
     public sealed class EnemyWaveScheduler
     {
         private readonly struct PatternEntry

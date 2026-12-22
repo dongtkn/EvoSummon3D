@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace EvoSummon.Presentation.Units
 {
-    /// <summary>
-    /// Pooled 3D unit presentation facade binding simulation unit identity, evolution visuals,
-    /// and stats to <see cref="UnitNavSyncBehaviour"/> without per-spawn heap allocations.
-    /// </summary>
     [RequireComponent(typeof(UnitNavSyncBehaviour))]
     public sealed class UnitView : MonoBehaviour
     {

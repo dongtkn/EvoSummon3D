@@ -1,8 +1,5 @@
 namespace EvoSummon.Core.Waves
 {
-    /// <summary>
-    /// Immutable spawn instruction emitted by <see cref="EnemyWaveScheduler.Tick"/>.
-    /// </summary>
     public readonly struct WaveSpawnRequest
     {
         public readonly int ArchetypeId;

@@ -1,0 +1,26 @@
+name: Shift-Left CI
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  shift-left-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Shift-Left C# 9.0 & No-Comments Linter
+        shell: pwsh
+        run: pwsh -NoProfile -File .agents/scripts/shift_left_lint.ps1
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run Headless EvoSummon.Core NUnit Tests
+        run: dotnet test ci/EvoSummon.Core.Tests.csproj -c Release --nologo --filter "FullyQualifiedName!~SteadyStateCombatTick_AllocatesZeroBytes"

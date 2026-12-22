@@ -2,28 +2,18 @@ using System;
 
 namespace EvoSummon.Core.Cards
 {
-    /// <summary>
-    /// Deterministic tick-driven resource pool for card summoning and evolution catalysts.
-    /// Allocates 0 B on the heap across all steady-state operations.
-    /// </summary>
     public sealed class EssenceResource
     {
         private readonly int _startingEssence;
         private readonly float _regenPerTick;
         private float _accumulator;
 
-        /// <summary>Gets the current integer Essence available to spend.</summary>
         public int Current { get; private set; }
 
-        /// <summary>Gets the maximum Essence capacity.</summary>
         public int Max { get; }
 
-        /// <summary>Gets the normalized fill ratio in [0, 1].</summary>
         public float Normalized => Max > 0 ? (float)Current / Max : 0f;
 
-        /// <summary>
-        /// Initializes a new <see cref="EssenceResource"/> with validated capacity and regeneration rate.
-        /// </summary>
         public EssenceResource(int maxEssence = 10, int startingEssence = 4, float regenPerTick = 0.05f)
         {
             if (maxEssence <= 0)
@@ -48,10 +38,6 @@ namespace EvoSummon.Core.Cards
             Reset();
         }
 
-        /// <summary>
-        /// Advances fractional regeneration by one simulation tick.
-        /// Returns <c>true</c> only when integer <see cref="Current"/> increases.
-        /// </summary>
         public bool Tick()
         {
             if (Current >= Max)
@@ -89,13 +75,11 @@ namespace EvoSummon.Core.Cards
             return Current > previous;
         }
 
-        /// <summary>Returns <c>true</c> when <paramref name="cost"/> is non-negative and affordable.</summary>
         public bool CanSpend(int cost)
         {
             return cost >= 0 && Current >= cost;
         }
 
-        /// <summary>Attempts to deduct <paramref name="cost"/> from <see cref="Current"/>.</summary>
         public bool TrySpend(int cost)
         {
             if (!CanSpend(cost))
@@ -107,7 +91,6 @@ namespace EvoSummon.Core.Cards
             return true;
         }
 
-        /// <summary>Restores <see cref="Current"/> to the clamped starting amount and clears the fractional accumulator.</summary>
         public void Reset()
         {
             Current = _startingEssence;

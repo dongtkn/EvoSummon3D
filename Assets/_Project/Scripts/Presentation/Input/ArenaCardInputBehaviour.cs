@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace EvoSummon.Presentation.Input
 {
-    /// <summary>
-    /// Converts screen-space card drop coordinates into 3D arena positions or target unit IDs
-    /// using pre-allocated <see cref="Physics.RaycastNonAlloc"/> queries (0 B GC).
-    /// </summary>
     public sealed class ArenaCardInputBehaviour : MonoBehaviour
     {
         [Header("Picking Configuration")]

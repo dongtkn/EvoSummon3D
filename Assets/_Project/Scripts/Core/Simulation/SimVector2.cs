@@ -3,10 +3,6 @@ using System.Globalization;
 
 namespace EvoSummon.Core.Simulation
 {
-    /// <summary>
-    /// Pure C# 2D horizontal-plane coordinate (X, Z) used in deterministic core simulation
-    /// without depending on <c>UnityEngine.Vector2</c> or <c>UnityEngine.Vector3</c>.
-    /// </summary>
     public readonly struct SimVector2 : IEquatable<SimVector2>
     {
         public readonly float X;

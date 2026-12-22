@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace EvoSummon.Data.Evolution
 {
-    /// <summary>
-    /// Serializable rule defining a single T1 -> T2 -> T3 unit evolution transition,
-    /// its stat bonuses, and its 3D presentation adjustments.
-    /// </summary>
     [Serializable]
     public struct EvolutionRuleEntry
     {
@@ -38,9 +34,6 @@ namespace EvoSummon.Data.Evolution
         }
     }
 
-    /// <summary>
-    /// Data asset storing all valid elemental evolution branches for the vertical slice.
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_EvoGraph_New", menuName = "EvoSummon/Data/Evolution Graph")]
     public sealed class EvolutionGraphSO : ScriptableObject
     {

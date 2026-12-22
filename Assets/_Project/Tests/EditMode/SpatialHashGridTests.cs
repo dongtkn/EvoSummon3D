@@ -43,8 +43,8 @@ namespace EvoSummon.Tests.EditMode
         {
             SpatialHashGrid grid = new SpatialHashGrid(2.5f, 16);
             grid.Insert(1, new SimVector2(0f, 0f));
-            grid.Insert(2, new SimVector2(3f, 4f));    // Distance = 5.0 (exact boundary)
-            grid.Insert(3, new SimVector2(3.1f, 4f));  // Distance > 5.0
+            grid.Insert(2, new SimVector2(3f, 4f));
+            grid.Insert(3, new SimVector2(3.1f, 4f));
             grid.Insert(4, new SimVector2(-1f, 1f));
 
             _results.Add(999);
@@ -102,7 +102,7 @@ namespace EvoSummon.Tests.EditMode
         [Test]
         public void HashCollisionAcrossDistinctCells_DoesNotYieldFalsePositivesOrDuplicates()
         {
-            // initialCapacity=32 -> bucketCount=64; cells (0, 0), (64, 0), and (1, -13) all map to bucket 0.
+            // WHY: initialCapacity=32 -> bucketCount=64; cells (0, 0), (64, 0), and (1, -13) collide on bucket 0.
             SpatialHashGrid grid = new SpatialHashGrid(1.0f, 32);
             grid.Insert(1, new SimVector2(0.5f, 0.5f));
             grid.Insert(2, new SimVector2(64.5f, 0.5f));

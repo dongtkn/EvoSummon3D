@@ -3,9 +3,6 @@ using UnityEngine;
 
 namespace EvoSummon.Data.Cards
 {
-    /// <summary>
-    /// Immutable card configuration asset describing summonable unit cards and evolution catalysts.
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_Card_New", menuName = "EvoSummon/Data/Card Definition")]
     public sealed class CardDefinitionSO : ScriptableObject
     {

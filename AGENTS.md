@@ -52,3 +52,4 @@ Strict compiler-enforced one-way dependencies:
 ## 5. Spec-First Gate & Anti-Bloat Rules
 - **No Spec, No Code**: Present a 5–10 line **Mini-Spec** (files & `.asmdef`, Public API I/O, 2-Role or 4-Role plan, Done criteria) and get Nam's approval before writing feature code. Never add unlisted files or out-of-scope features.
 - Enforce fixed `Assets/_Project/` folders (FORBIDDEN: `Utils/`, `Helpers/`, `Misc/`, `Managers/`), prefixes (`SCN_`, `PF_`, `SO_`, `MAT_`, `SH_`, `MESH_`, `SPR_`), `1 file = 1 top-level type`, target `<= 200` lines/file.
+- **No-Comments & Shift-Left Gate**: Forbid `/// <summary>`, `/* */`, and `//` narrating *what* code does (rare 1-line `// WHY: ...` allowed only for non-obvious engine/compiler quirks). All `Assets/_Project/**/*.cs` edits must pass `.agents/scripts/shift_left_lint.ps1` (enforced via `.agents/hooks.json`).

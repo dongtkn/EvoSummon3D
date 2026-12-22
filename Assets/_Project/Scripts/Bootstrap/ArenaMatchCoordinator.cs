@@ -18,9 +18,6 @@ using UnityEngine;
 
 namespace EvoSummon.Bootstrap
 {
-    /// <summary>
-    /// Coordinates match state, Essence regen, deck cycling, evolution resolution, pooled commands, and HUD updates (0 B GC).
-    /// </summary>
     public sealed class ArenaMatchCoordinator : IDisposable
     {
         private readonly CommandQueue _commandQueue;

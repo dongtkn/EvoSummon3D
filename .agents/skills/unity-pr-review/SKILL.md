@@ -39,6 +39,7 @@ You are an **Independent Read-Only Reviewer & Performance Auditor**. You MUST NE
    - Enforce strict one-way `.asmdef` dependencies: `Core` (`noEngineReferences: true`) <- `Data` <- `Presentation` / `UI` (no cross-ref between `Presentation` and `UI`) <- `Bootstrap` (Composition Root only).
    - Gameplay state mutations from player input go through `ICommand` into `CommandQueue`.
    - Enforce fixed `Assets/_Project/` folders (no `Utils/`, `Helpers/`, `Misc/`, `Managers/`), `1 file = 1 top-level type`, target `<= 200` lines/file, and zero forbidden third-party libraries (`DOTween`, `PrimeTween`, `UniTask`, `Zenject`, `VContainer`, `Odin`).
+   - Enforce **No-Comments** (`/// <summary>`, `/* */`, and `//` narrating *what* are forbidden; only rare 1-line `// WHY:` allowed) and verify `.agents/scripts/shift_left_lint.ps1` passes with `0` violations.
 
 ---
 

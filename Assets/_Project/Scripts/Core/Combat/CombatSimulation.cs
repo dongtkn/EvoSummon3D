@@ -6,9 +6,6 @@ using EvoSummon.Core.Stats;
 
 namespace EvoSummon.Core.Combat
 {
-    /// <summary>
-    /// Pure C# deterministic combat simulation with O(1) swap-remove and 0 B steady-state GC.
-    /// </summary>
     public sealed class CombatSimulation
     {
         private readonly float _playerNexusX;
@@ -135,34 +132,21 @@ namespace EvoSummon.Core.Combat
                 _units[i] = unit;
             }
 
-            for (int i = _units.Count - 1; i >= 0; i--)
-            {
-                if (!_units[i].IsAlive) { RemoveAtSwapBack(i); }
-            }
+            for (int i = _units.Count - 1; i >= 0; i--) { if (!_units[i].IsAlive) { RemoveAtSwapBack(i); } }
         }
 
         private int FindNearestEnemyIndex(in CombatUnitState unit, SpatialHashGrid grid)
         {
             grid.QueryRadius(unit.Position, unit.DetectionRadius, _queryBuffer);
-            int bestIndex = -1;
-            int bestId = int.MaxValue;
-            float bestDistSqr = float.MaxValue;
-
+            int bestIndex = -1; int bestId = int.MaxValue; float bestDistSqr = float.MaxValue;
             for (int i = 0; i < _queryBuffer.Count; i++)
             {
                 if (!_idToIndex.TryGetValue(_queryBuffer[i], out int idx)) { continue; }
                 CombatUnitState candidate = _units[idx];
                 if (!candidate.IsAlive || candidate.Team == unit.Team) { continue; }
-
                 float distSqr = unit.Position.SqrDistanceTo(candidate.Position);
-                if (distSqr < bestDistSqr || (distSqr == bestDistSqr && candidate.UnitId < bestId))
-                {
-                    bestDistSqr = distSqr;
-                    bestId = candidate.UnitId;
-                    bestIndex = idx;
-                }
+                if (distSqr < bestDistSqr || (distSqr == bestDistSqr && candidate.UnitId < bestId)) { bestDistSqr = distSqr; bestId = candidate.UnitId; bestIndex = idx; }
             }
-
             return bestIndex;
         }
 
@@ -196,8 +180,7 @@ namespace EvoSummon.Core.Combat
             outEvents.Add(new CombatEvent(CombatEventKind.UnitDamaged, sourceUnitId, target.UnitId, target.Team, target.Position, target.Position, damage, 0f));
             if (target.CurrentHp <= 0)
             {
-                target.CurrentHp = 0;
-                target.IsAlive = false;
+                target.CurrentHp = 0; target.IsAlive = false;
                 outEvents.Add(new CombatEvent(CombatEventKind.UnitDied, sourceUnitId, target.UnitId, target.Team, target.Position, target.Position, 0, 0f));
             }
             _units[targetIndex] = target;
@@ -207,12 +190,7 @@ namespace EvoSummon.Core.Combat
         {
             int lastIndex = _units.Count - 1;
             int removedId = _units[index].UnitId;
-            if (index != lastIndex)
-            {
-                CombatUnitState lastUnit = _units[lastIndex];
-                _units[index] = lastUnit;
-                _idToIndex[lastUnit.UnitId] = index;
-            }
+            if (index != lastIndex) { CombatUnitState lastUnit = _units[lastIndex]; _units[index] = lastUnit; _idToIndex[lastUnit.UnitId] = index; }
             _units.RemoveAt(lastIndex);
             _idToIndex.Remove(removedId);
         }

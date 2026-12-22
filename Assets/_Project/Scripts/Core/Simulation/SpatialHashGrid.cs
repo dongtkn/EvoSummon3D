@@ -3,10 +3,6 @@ using System.Collections.Generic;
 
 namespace EvoSummon.Core.Simulation
 {
-    /// <summary>
-    /// Flat-array intrusive linked-list spatial hash grid for 2D XZ positions (<see cref="SimVector2"/>).
-    /// Allocates 0 B on the managed heap in steady state across arbitrary unit movement.
-    /// </summary>
     public sealed class SpatialHashGrid
     {
         private struct Entry
@@ -25,13 +21,10 @@ namespace EvoSummon.Core.Simulation
         private Entry[] _entries;
         private int _count;
 
-        /// <summary>Gets the number of entries currently stored in the grid.</summary>
         public int Count => _count;
 
-        /// <summary>Gets the uniform cell edge length used to quantize XZ world coordinates.</summary>
         public float CellSize => _cellSize;
 
-        /// <summary>Initializes a new <see cref="SpatialHashGrid"/> with pre-allocated entry and bucket arrays.</summary>
         public SpatialHashGrid(float cellSize, int initialCapacity = 128)
         {
             if (cellSize <= 0f || float.IsNaN(cellSize) || float.IsInfinity(cellSize))
@@ -56,7 +49,6 @@ namespace EvoSummon.Core.Simulation
             _entries = new Entry[capacity];
         }
 
-        /// <summary>Resets all buckets and entry count for the next tick with 0 B heap allocations.</summary>
         public void Clear()
         {
             if (_count == 0) { return; }
@@ -64,7 +56,6 @@ namespace EvoSummon.Core.Simulation
             _count = 0;
         }
 
-        /// <summary>Inserts a unit position into the grid without allocating in steady state.</summary>
         public void Insert(int unitId, SimVector2 position)
         {
             if (_count == _entries.Length)
@@ -92,7 +83,6 @@ namespace EvoSummon.Core.Simulation
             _bucketHeads[bucket] = index;
         }
 
-        /// <summary>Populates <paramref name="resultsOut"/> with unit IDs within <paramref name="radius"/> of <paramref name="center"/>.</summary>
         public int QueryRadius(SimVector2 center, float radius, List<int> resultsOut)
         {
             if (resultsOut == null)
@@ -136,7 +126,6 @@ namespace EvoSummon.Core.Simulation
             return resultsOut.Count;
         }
 
-        /// <summary>Finds the nearest unit within <paramref name="maxRadius"/> excluding <paramref name="selfId"/>, breaking ties by smaller unit ID.</summary>
         public bool TryFindNearest(int selfId, SimVector2 position, float maxRadius, out int nearestId)
         {
             if (maxRadius < 0f || float.IsNaN(maxRadius) || float.IsInfinity(maxRadius))
